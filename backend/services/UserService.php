@@ -1,54 +1,153 @@
-
 <?php
 
 require_once __DIR__ . '/BaseService.php';
 require_once __DIR__ . '/../dao/UserDAO.php';
 
+// Servis za upravljanje korisnicima.
 class UserService extends BaseService
 {
+    private $userDao;
+
     public function __construct()
     {
-        parent::__construct(new UserDAO());
+        $this->userDao = new UserDAO();
+
+        parent::__construct($this->userDao);
     }
 
+    // Registracija novog korisnika.
     public function create($data)
     {
-        if (empty($data['full_name'])) {
-            throw new InvalidArgumentException('Full name is required.');
+        if (!is_string($data['full_name'] ?? null) ||
+            !is_string($data['email'] ?? null) ||
+            !is_string($data['password'] ?? null)) {
+            throw new InvalidArgumentException(
+                'Invalid registration data.'
+            );
         }
 
-        if (empty($data['email']) || !filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
-            throw new InvalidArgumentException('Valid email is required.');
+        $fullName = trim($data['full_name']);
+        $email = trim($data['email']);
+        $password = $data['password'];
+
+        // Provjeravamo ime korisnika.
+        if ($fullName === '' || mb_strlen($fullName) > 100) {
+            throw new InvalidArgumentException(
+                'Invalid full name.'
+            );
         }
 
-        if (empty($data['password']) || strlen($data['password']) < 8) {
-            throw new InvalidArgumentException('Password must contain at least 8 characters.');
+        // Provjeravamo email adresu.
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) ||
+            strlen($email) > 150) {
+            throw new InvalidArgumentException(
+                'Valid email is required.'
+            );
         }
 
-        $data['password_hash'] = password_hash($data['password'], PASSWORD_DEFAULT);
-        unset($data['password']);
-        $data['role'] = 'customer';
+        // Provjeravamo duzinu i ispravnost lozinke.
+        if (strlen($password) < 8 ||
+            strlen($password) > 72 ||
+            strpos($password, "\0") !== false) {
+            throw new InvalidArgumentException(
+                'Password must contain between 8 and 72 bytes.'
+            );
+        }
 
-        return parent::create($data);
+        // Provjeravamo da li email vec postoji.
+        if ($this->userDao->getByEmail($email)) {
+            throw new DomainException(
+                'Email is already registered.'
+            );
+        }
+
+        // Hesujemo lozinku i dodjeljujemo ulogu customer.
+        $userData = [
+            'full_name' => $fullName,
+            'email' => $email,
+            'password_hash' => password_hash(
+                $password,
+                PASSWORD_DEFAULT
+            ),
+            'role' => 'customer'
+        ];
+
+        return parent::create($userData);
     }
 
+    // Izmjena osnovnih podataka korisnika.
+    public function update($id, $data)
+    {
+        // Ne dozvoljavamo direktnu izmjenu uloge i lozinke.
+        $data = array_intersect_key(
+            $data,
+            array_flip(['full_name', 'email'])
+        );
+
+        if (array_key_exists('full_name', $data)) {
+            if (!is_string($data['full_name']) ||
+                trim($data['full_name']) === '' ||
+                mb_strlen($data['full_name']) > 100) {
+                throw new InvalidArgumentException(
+                    'Invalid full name.'
+                );
+            }
+
+            $data['full_name'] = trim($data['full_name']);
+        }
+
+        if (array_key_exists('email', $data)) {
+            if (!is_string($data['email'])) {
+                throw new InvalidArgumentException('Invalid email.');
+            }
+
+            $data['email'] = trim($data['email']);
+
+            if (!filter_var($data['email'], FILTER_VALIDATE_EMAIL) ||
+                strlen($data['email']) > 150) {
+                throw new InvalidArgumentException(
+                    'Invalid email.'
+                );
+            }
+
+            $existingUser = $this->userDao->getByEmail($data['email']);
+
+            if ($existingUser &&
+                (int) $existingUser['user_id'] !== (int) $id) {
+                throw new DomainException(
+                    'Email is already registered.'
+                );
+            }
+        }
+
+        return parent::update($id, $data);
+    }
+
+    // Preuzimamo sve korisnike bez hesiranih lozinki.
     public function getAll()
     {
-        return array_map(
-            fn($user) => $this->hidePassword($user),
-            parent::getAll()
-        );
+        $users = parent::getAll();
+
+        foreach ($users as $index => $user) {
+            $users[$index] = $this->hidePassword($user);
+        }
+
+        return $users;
     }
 
+    // Preuzimamo jednog korisnika bez lozinke.
     public function getById($id)
     {
         $user = parent::getById($id);
+
         return $user ? $this->hidePassword($user) : null;
     }
 
+    // Uklanjamo hesiranu lozinku iz odgovora.
     private function hidePassword($user)
     {
         unset($user['password_hash']);
+
         return $user;
     }
 }

@@ -234,6 +234,32 @@ ALTER TABLE `reviews`
 --
 ALTER TABLE `tours`
   ADD CONSTRAINT `tours_ibfk_1` FOREIGN KEY (`category_id`) REFERENCES `categories` (`category_id`);
+-- Dodatna ogranicenja za ispravnost podataka.
+
+-- Broj ucesnika mora biti najmanje 1.
+ALTER TABLE bookings
+ADD CONSTRAINT chk_booking_participants
+CHECK (participants >= 1);
+
+-- Rezervacija moze imati samo dozvoljene statuse.
+ALTER TABLE bookings
+ADD CONSTRAINT chk_booking_status
+CHECK (status IN ('pending', 'confirmed', 'cancelled'));
+
+-- Ocjena mora biti izmedju 1 i 5.
+ALTER TABLE reviews
+ADD CONSTRAINT chk_review_rating
+CHECK (rating BETWEEN 1 AND 5);
+
+-- Cijena ture ne moze biti negativna.
+ALTER TABLE tours
+ADD CONSTRAINT chk_tour_price
+CHECK (price >= 0);
+
+-- Korisnik moze biti customer ili admin.
+ALTER TABLE users
+ADD CONSTRAINT chk_user_role
+CHECK (role IN ('customer', 'admin'));
 SET FOREIGN_KEY_CHECKS=1;
 COMMIT;
 

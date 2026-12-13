@@ -1,56 +1,55 @@
 <?php
-
+require_once __DIR__ . '/../utils/Logger.php';
+// Servis za komunikaciju sa eksternim Weather API-jem.
 class WeatherService
 {
-    // Funkcija koja preuzima vremenske podatke za Focu.
     public function getWeather()
     {
-        // Geografske koordinate Foce.
+        // Koordinate Foce.
         $latitude = 43.5065;
         $longitude = 18.7785;
 
-        // Adresa eksternog API-ja i podaci koje trazimo.
-        $url = "https://api.open-meteo.com/v1/forecast"
-            . "?latitude=" . $latitude
-            . "&longitude=" . $longitude
-            . "&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m"
-            . "&timezone=Europe%2FSarajevo";
+        // Parametri koje saljemo eksternom API-ju.
+        $params = http_build_query([
+            'latitude' => $latitude,
+            'longitude' => $longitude,
+            'current' => 'temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m',
+            'timezone' => 'Europe/Sarajevo'
+        ]);
 
-        // Pokrecemo cURL za komunikaciju sa eksternim API-jem.
+        $url = 'https://api.open-meteo.com/v1/forecast?' . $params;
+
+        // Pokrecemo cURL konekciju.
         $curl = curl_init($url);
 
-        // Odgovor API-ja cuvamo u promjenljivoj.
-        curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
+        if ($curl === false) {
+            throw new RuntimeException(
+                'Weather service is currently unavailable.'
+            );
+        }
 
-        // Maksimalno vrijeme za uspostavljanje veze je 3 sekunde.
-        curl_setopt($curl, CURLOPT_CONNECTTIMEOUT, 3);
-
-        // Maksimalno trajanje cijelog zahtjeva je 5 sekundi.
-        curl_setopt($curl, CURLOPT_TIMEOUT, 5);
-
+        // Podesavamo maksimalno trajanje zahtjeva.
+        curl_setopt_array($curl, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 3,
+            CURLOPT_TIMEOUT => 5
+        ]);
+// Evidentiramo poziv eksternog API-ja.
+Logger::info('Calling Open-Meteo Weather API.');
         // Saljemo zahtjev eksternom API-ju.
         $response = curl_exec($curl);
 
-        // Preuzimamo HTTP status i eventualnu gresku.
         $statusCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
         $error = curl_error($curl);
 
-        // Zatvaramo cURL konekciju.
         curl_close($curl);
 
-        // Provjeravamo da li je zahtjev bio uspjesan.
+        // Obradjujemo greske eksternog API-ja.
         if ($response === false || $statusCode !== 200) {
-
-            // Gresku zapisujemo u error.log fajl.
-            error_log(
-                date('Y-m-d H:i:s') .
-                " Weather API error: " .
-                $statusCode . " " . $error . PHP_EOL,
-                3,
-                __DIR__ . '/../logs/error.log'
+            $this->logError(
+                'Weather API error: ' . $statusCode . ' ' . $error
             );
 
-            // Korisniku ne prikazujemo tehnicke detalje greske.
             throw new RuntimeException(
                 'Weather service is currently unavailable.'
             );
@@ -59,28 +58,45 @@ class WeatherService
         // Pretvaramo JSON odgovor u PHP niz.
         $data = json_decode($response, true);
 
-        // Provjeravamo da li odgovor sadrzi vremenske podatke.
-        if (!is_array($data) || !isset($data['current'])) {
+        $current = $data['current'] ?? null;
 
-            error_log(
-                date('Y-m-d H:i:s') .
-                " Invalid Weather API response" . PHP_EOL,
-                3,
-                __DIR__ . '/../logs/error.log'
-            );
+        // Provjeravamo da li smo dobili sve potrebne podatke.
+        $fields = [
+            'temperature_2m',
+            'relative_humidity_2m',
+            'precipitation',
+            'wind_speed_10m'
+        ];
 
-            throw new RuntimeException(
-                'Invalid weather data.'
-            );
+        foreach ($fields as $field) {
+            if (!is_array($current) ||
+                !isset($current[$field]) ||
+                !is_numeric($current[$field])) {
+                $this->logError('Invalid Weather API response.');
+
+                throw new RuntimeException(
+                    'Invalid weather data.'
+                );
+            }
         }
 
-        // Vracamo podatke koje cemo prikazati na frontendu.
+        // Vracamo podatke potrebne frontendu.
         return [
             'location' => 'Foca',
-            'temperature' => $data['current']['temperature_2m'],
-            'humidity' => $data['current']['relative_humidity_2m'],
-            'precipitation' => $data['current']['precipitation'],
-            'wind_speed' => $data['current']['wind_speed_10m']
+            'temperature' => $current['temperature_2m'],
+            'humidity' => $current['relative_humidity_2m'],
+            'precipitation' => $current['precipitation'],
+            'wind_speed' => $current['wind_speed_10m']
         ];
+    }
+
+    // Zapisujemo tehnicke greske u log fajl.
+    private function logError($message)
+    {
+        error_log(
+            date('Y-m-d H:i:s') . ' ' . $message . PHP_EOL,
+            3,
+            __DIR__ . '/../logs/error.log'
+        );
     }
 }
