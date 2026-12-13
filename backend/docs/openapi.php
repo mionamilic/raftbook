@@ -55,4 +55,23 @@ class OpenApiDocumentation
      * )
      */
     public function getReviews() {}
+        // Swagger dokumentacija za eksterni Weather API.
+    // Ova ruta vraca trenutne vremenske podatke za Focu.
+    /**
+     * @OA\Get(
+     *     path="/api/weather",
+     *     summary="Get current weather in Foca",
+     *     description="Retrieves current weather data from Open-Meteo external API.",
+     *     tags={"Weather"},
+     *     @OA\Response(
+     *         response=200,
+     *         description="Weather data retrieved successfully"
+     *     ),
+     *     @OA\Response(
+     *         response=503,
+     *         description="External weather service is unavailable"
+     *     )
+     * )
+     */
+    public function getWeather() {}
 }

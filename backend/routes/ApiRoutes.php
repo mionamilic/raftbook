@@ -101,3 +101,5 @@ registerCrudRoutes('categories', new CategoryService());
 registerCrudRoutes('bookings', new BookingService());
 registerCrudRoutes('reviews', new ReviewService());
 registerCrudRoutes('users', new UserService());
+// Ucitavamo rutu za eksterni Weather API.
+require_once __DIR__ . '/WeatherRoutes.php';
