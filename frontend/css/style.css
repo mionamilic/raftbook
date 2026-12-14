@@ -1,5 +1,4 @@
-/* RaftBook - Milestone 1 stylesheet */
-
+/* RaftBook - Glavni CSS fajl aplikacije */
 /* GENERAL */
 body {
     margin: 0;
@@ -480,4 +479,127 @@ footer {
 
 .weather-card p {
     line-height: 1.6;
+}
+/* DODATNA PODESAVANJA ZA MILESTONE 4 */
+
+/* Padding i border uracunavamo u ukupnu sirinu elementa. */
+* {
+    box-sizing: border-box;
+}
+
+/* Omogucavamo prelazak kartica u novi red. */
+.tour-container,
+.dashboard-cards {
+    flex-wrap: wrap;
+}
+
+/* Kartice zadrzavaju odgovarajucu sirinu. */
+.tour-card {
+    flex: 1 1 280px;
+    min-width: 0;
+}
+
+.dashboard-card {
+    flex: 1 1 250px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Razmak izmedju dugmadi za upravljanje rezervacijama. */
+.dashboard-card button {
+    margin: 5px 8px 5px 0;
+}
+
+/* Promjena boje kada predjemo preko dugmeta. */
+button:hover {
+    background-color: #26765c;
+}
+
+#book-button:hover {
+    background-color: #c5e65a;
+}
+
+/* Izgled dugmeta koje trenutno nije dostupno. */
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Oznacavamo aktivni element pri navigaciji tastaturom. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+    outline: 3px solid #20b99b;
+    outline-offset: 3px;
+}
+
+/* Prilagodjavamo prikaz manjim ekranima. */
+@media (max-width: 750px) {
+    .tour-card,
+    .dashboard-card {
+        flex: 1 1 auto;
+        width: 100%;
+    }
+
+    .details-section,
+    .auth-section,
+    .weather-section,
+    .dashboard-section {
+        margin: 20px 15px;
+        padding: 25px;
+    }
+
+    input {
+        width: 100%;
+    }
+}
+/* ADMIN PANEL */
+#admin-container {
+    display: grid;
+    gap: 20px;
+    margin: 25px 0;
+}
+
+#admin select {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+#admin button {
+    margin: 5px;
+}
+
+#admin-form {
+    margin-top: 25px;
+}
+
+#admin-container p {
+    overflow-wrap: anywhere;
+}
+/* Prilagodjavanje navigacije svim velicinama ekrana */
+.navbar {
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.logo {
+    flex-shrink: 0;
+}
+
+.nav-links {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+}
+
+.nav-links a {
+    white-space: nowrap;
+}
+
+@media (max-width: 1200px) {
+    .navbar {
+        flex-direction: column;
+        align-items: center;
+    }
 }

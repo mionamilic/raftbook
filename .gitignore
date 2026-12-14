@@ -1,30 +1,23 @@
-
-# Dependencies
+# Biblioteke i zavisnosti
 node_modules/
 vendor/
 
-# Environment variables and secrets
+# Privatne konfiguracije i tajni kljucevi
 .env
-.env.local
+.env.*
+!.env.example
+backend/config/config.php
+backend/config/*.local.php
 
-# Logs
+# Logovi aplikacije
 backend/logs/*
 !backend/logs/.gitkeep
 *.log
 
-# Operating system files
+# Sistemski fajlovi
 .DS_Store
 Thumbs.db
 
-# Editor settings
+# Postavke editora
 .vscode/
 .idea/
-# Private PHP configuration
-backend/config/config.php
-backend/config/*.local.php
-
-/backend/config/config.php
-
-/backend/vendor/
-/backend/.env
-/backend/logs/*.log

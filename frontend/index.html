@@ -7,31 +7,49 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-   <header class="navbar">
-    <a href="#home" class="logo">
-    <svg class="logo-icon" viewBox="0 0 64 64"
-         xmlns="http://www.w3.org/2000/svg">
-        <path d="M5 43 L22 17 L32 31 L40 10 L59 43"
-              fill="none" stroke="white"
-              stroke-width="4" stroke-linejoin="round"/>
-        <path d="M5 52 Q12 46 19 52 T33 52 T47 52 T61 52"
-              fill="none" stroke="#20b99b"
-              stroke-width="4" stroke-linecap="round"/>
-    </svg>
-    <span>RaftBook</span>
-    </a>
-    <nav class="nav-links">
-        <a href="#home">Home</a>
-        <a href="#tours">Tours</a>
-        <a href="#weather">Weather</a>
-        <a href="#login">Login</a>
-        <a href="#register" class="register-link">Register</a>
-    </nav>
+
+    <!-- Glavna navigacija i logo aplikacije. -->
+    <header class="navbar">
+
+        <a href="#home" class="logo">
+            <svg class="logo-icon"
+                 aria-hidden="true"
+                 viewBox="0 0 64 64"
+                 xmlns="http://www.w3.org/2000/svg">
+
+                <path d="M5 43 L22 17 L32 31 L40 10 L59 43"
+                      fill="none" stroke="white"
+                      stroke-width="4" stroke-linejoin="round"/>
+
+                <path d="M5 52 Q12 46 19 52 T33 52 T47 52 T61 52"
+                      fill="none" stroke="#20b99b"
+                      stroke-width="4" stroke-linecap="round"/>
+
+            </svg>
+
+            <span>RaftBook</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Main navigation">
+            <a href="#home">Home</a>
+            <a href="#tours">Tours</a>
+            <a href="#weather">Weather</a>
+            <a href="#login">Login</a>
+            <a href="#register" class="register-link">Register</a>
+        </nav>
+
     </header>
+
+    <!-- JavaScript dinamicki ucitava sadrzaj stranica. -->
     <main id="app"></main>
+
+    <!-- Podnozje stranice. -->
     <footer>
         <p>RaftBook - Adventure starts here.</p>
     </footer>
+
+    <!-- Ucitavamo glavni JavaScript fajl. -->
     <script src="js/app.js"></script>
+
 </body>
 </html>

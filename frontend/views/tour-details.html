@@ -1,27 +1,43 @@
-  <section id="tour-details" class="details-section">
+<!-- Detalji izabrane avanture. -->
+<section id="tour-details" class="details-section">
 
     <a href="#tours" class="back-link">← Back to Tours</a>
 
-    <h2 id="detail-title">Tara River Rafting</h2>
+    <!-- JavaScript ucitava naziv ture iz baze. -->
+    <h2 id="detail-title">Loading adventure...</h2>
 
     <div class="details-layout">
-        <div id="detail-image" class="details-photo rafting-image"></div>
+
+        <div id="detail-image" class="details-photo"></div>
+
         <div class="details-info">
+
             <h3>About this adventure</h3>
 
-            <p id="detail-description">
-                Enjoy an unforgettable rafting experience
-                through the beautiful Tara River Canyon.
+            <!-- Podatke dinamicki prikazujemo pomocu JavaScripta. -->
+            <p id="detail-description"></p>
+
+            <p>
+                <strong>Duration:</strong>
+                <span id="detail-duration"></span>
             </p>
 
-            <p><strong>Duration:</strong> <span id="detail-duration">3–4 hours</span></p>
+            <p>
+                <strong>Price:</strong>
+                <span id="detail-price"></span>
+            </p>
 
-            <p><strong>Price:</strong> <span id="detail-price">70 BAM</span></p>
+            <p>
+                <strong>Location:</strong>
+                <span id="detail-location"></span>
+            </p>
 
-            <p><strong>Location:</strong> <span id="detail-location">Tara River, Foča</span></p>
+            <button id="book-button" type="button">
+                Book Now
+            </button>
 
-            <button id="book-button" type="button">Book Now</button>
         </div>
+
     </div>
 
 </section>

@@ -1,93 +1,65 @@
-
 <?php
 
-header("Content-Type: application/json; charset=UTF-8");
-header("Access-Control-Allow-Origin: http://127.0.0.1:5500");
-header("Access-Control-Allow-Methods: POST, OPTIONS");
-header("Access-Control-Allow-Headers: Content-Type");
+require_once __DIR__ . '/../services/UserService.php';
 
-if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
-    http_response_code(204);
-    exit;
-}
+// Javna ruta za registraciju novog korisnika.
+Flight::route('POST /api/register', function () {
 
-if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-    http_response_code(405);
-    echo json_encode(["error" => "Method not allowed"]);
-    exit;
-}
+    try {
+        // Preuzimamo podatke sa frontenda.
+        $data = Flight::request()->data->getData();
 
-require_once __DIR__ . "/../dao/UserDAO.php";
-try {
-    $data = json_decode(file_get_contents("php://input"), true);
+        // Servis provjerava podatke i hesuje lozinku.
+        $userService = new UserService();
+        $userId = $userService->create($data);
+        // Podaci novog korisnika za evidentiranje registracije.
+        Flight::set('user', (object) [
+            'user_id' => $userId,
+            'role' => 'customer'
+        ]);
+        // Uspjesno kreiranje korisnika.
+        Flight::json([
+            'message' => 'Registration successful!',
+            'user_id' => $userId
+        ], 201);
 
-    if (!is_array($data)) {
-        throw new InvalidArgumentException("Invalid JSON data.");
+    } catch (InvalidArgumentException $e) {
+
+        // Korisnik je poslao neispravne podatke.
+        Flight::json([
+            'error' => $e->getMessage()
+        ], 400);
+
+    } catch (DomainException $e) {
+
+        // Email adresa vec postoji.
+        Flight::json([
+            'error' => $e->getMessage()
+        ], 409);
+
+    } catch (PDOException $e) {
+
+        // MySQL greska 1062 oznacava dupliranu vrijednost.
+        if (($e->errorInfo[1] ?? null) == 1062) {
+            Flight::json([
+                'error' => 'Email is already registered.'
+            ], 409);
+            return;
+        }
+
+        error_log($e->getMessage());
+
+        Flight::json([
+            'error' => 'Server error.'
+        ], 500);
+
+    } catch (Throwable $e) {
+
+        // Tehnicke detalje zapisujemo u log.
+        error_log($e->getMessage());
+
+        Flight::json([
+            'error' => 'Server error.'
+        ], 500);
     }
-
-    $fullName = trim($data["full_name"] ?? "");
-    $email = trim($data["email"] ?? "");
-    $password = $data["password"] ?? "";
-
-    if ($fullName === "" || $email === "" || $password === "") {
-        http_response_code(400);
-        echo json_encode(["error" => "All fields are required."]);
-        exit;
-    }
-
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        http_response_code(400);
-        echo json_encode(["error" => "Invalid email address."]);
-        exit;
-    }
-
-    if (strlen($password) < 8) {
-        http_response_code(400);
-        echo json_encode(["error" => "Password must contain at least 8 characters."]);
-        exit;
-    }
-
-
-    $userDao = new UserDAO();
-
-    // Check if email already exists
-    $existingUser = $userDao->getByEmail($email);
-
-    if ($existingUser) {
-        http_response_code(409);
-        echo json_encode(["error" => "Email is already registered."]);
-        exit;
-    }
-
-    // Hash the password
-    $passwordHash = password_hash($password, PASSWORD_DEFAULT);
-
-    // Insert new user using DAO
-    $userDao->insert([
-        "full_name" => $fullName,
-        "email" => $email,
-        "password_hash" => $passwordHash,
-        "role" => "customer"
-    ]);
-
-
-    http_response_code(201);
-
-    echo json_encode([
-        "message" => "Registration successful!"
-    ]);
-
-} catch (InvalidArgumentException $e) {
-    http_response_code(400);
-    echo json_encode(["error" => $e->getMessage()]);
-
-} catch (PDOException $e) {
-    error_log($e->getMessage());
-    http_response_code(500);
-    echo json_encode(["error" => "Database error."]);
-
-} catch (Throwable $e) {
-    error_log($e->getMessage());
-    http_response_code(500);
-    echo json_encode(["error" => "Server error."]);
-}
+});

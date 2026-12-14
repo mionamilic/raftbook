@@ -1,73 +1,69 @@
-
 <?php
 
-header("Content-Type: application/json; charset=UTF-8");
-header("Access-Control-Allow-Origin: http://127.0.0.1:5500");
-header("Access-Control-Allow-Methods: POST, OPTIONS");
-header("Access-Control-Allow-Headers: Content-Type");
-header("Access-Control-Allow-Credentials: true");
+// Ucitavamo servis za autentifikaciju korisnika.
+require_once __DIR__ . '/../services/AuthService.php';
 
-if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
-    http_response_code(204);
-    exit;
-}
+// POST ruta koja prima podatke za prijavljivanje.
+Flight::route('POST /api/login', function () {
 
-if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-    http_response_code(405);
-    echo json_encode(["error" => "Method not allowed"]);
-    exit;
-}
+    try {
+        // Preuzimamo podatke koje je korisnik poslao.
+        $data = Flight::request()->data->getData();
 
-require_once __DIR__ . "/../dao/UserDAO.php";
-session_start();
+        // Preuzimamo email i lozinku iz zahtjeva.
+        $email = $data['email'] ?? '';
+        $password = $data['password'] ?? '';
 
-try {
-    $data = json_decode(file_get_contents("php://input"), true);
+        // Provjeravamo da li su uneseni ispravni podaci.
+        if (!is_string($email) || !is_string($password)) {
+            Flight::json(['error' => 'Invalid request data.'], 400);
+            return;
+        }
 
-    if (!is_array($data)) {
-        http_response_code(400);
-        echo json_encode(["error" => "Invalid request data."]);
-        exit;
+        $email = trim($email);
+        // Provjeravamo da li su oba polja popunjena.
+        if ($email === '' || $password === '') {
+            Flight::json([
+                'error' => 'Email and password are required.'
+            ], 400);
+            return;
+        }
+
+        // Kreiramo objekat servisa za autentifikaciju.
+        $authService = new AuthService();
+
+        // Servis provjerava lozinku i generise JWT token.
+        $result = $authService->login($email, $password);
+
+        // Ako podaci nisu ispravni, vracamo status 401.
+        if ($result === null) {
+            Flight::json([
+                'error' => 'Invalid email or password.'
+            ], 401);
+            return;
+        }
+
+        // Ako je prijava uspjesna, vracamo token
+        // i osnovne podatke korisnika.
+        // Cuvamo podatke prijavljenog korisnika za logovanje.
+        Flight::set('user', (object) $result['user']);
+
+        // Vracamo token i podatke korisnika.
+        Flight::json($result, 200);
+
+    } catch (Throwable $e) {
+
+        // Gresku zapisujemo u log, a ne prikazujemo korisniku.
+        error_log(
+            date('Y-m-d H:i:s') . ' Login error: ' .
+            $e->getMessage() . PHP_EOL,
+            3,
+            __DIR__ . '/../logs/error.log'
+        );
+
+        // Korisniku vracamo samo opstu poruku o gresci.
+        Flight::json([
+            'error' => 'Server error.'
+        ], 500);
     }
-
-    $email = trim($data["email"] ?? "");
-    $password = $data["password"] ?? "";
-
-    if ($email === "" || $password === "") {
-        http_response_code(400);
-        echo json_encode(["error" => "Email and password are required."]);
-        exit;
-    }
-
-    
-    $userDao = new UserDAO();
-
-    $user = $userDao->getByEmail($email);
-
-
-    if (!$user || !password_verify($password, $user["password_hash"])) {
-        http_response_code(401);
-        echo json_encode(["error" => "Invalid email or password."]);
-        exit;
-    }
-
-    session_regenerate_id(true);
-
-    $_SESSION["user_id"] = $user["user_id"];
-    $_SESSION["role"] = $user["role"];
-
-    echo json_encode([
-        "message" => "Login successful!",
-        "user" => [
-            "user_id" => $user["user_id"],
-            "full_name" => $user["full_name"],
-            "email" => $user["email"],
-            "role" => $user["role"]
-        ]
-    ]);
-
-} catch (Throwable $e) {
-    error_log($e->getMessage());
-    http_response_code(500);
-    echo json_encode(["error" => "Server error."]);
-}
+});

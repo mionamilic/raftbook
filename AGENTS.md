@@ -2,62 +2,78 @@
 
 ## Project Overview
 
-RaftBook is a tourism booking web application for rafting, hiking, and canyoning adventures.
+RaftBook is a web application for exploring and booking rafting, hiking, and canyoning adventures.
+
+The application uses HTML, CSS, JavaScript, PHP, FlightPHP, and MySQL.
 
 ## Project Organization
 
-- `frontend/` contains HTML, CSS, and JavaScript.
-- `backend/routes/` will contain REST API endpoints.
-- `backend/services/` will contain application business logic.
-- `backend/dao/` will contain database access code.
-- `backend/middleware/` will contain authentication and other middleware.
-- `backend/config/` will contain application configuration.
-- `backend/logs/` is reserved for application logs.
-- `docs/` contains project documentation.
+- `frontend/` – HTML, CSS, JavaScript and assets.
+- `backend/routes/` – REST API endpoints.
+- `backend/services/` – business logic and input validation.
+- `backend/dao/` – database access and CRUD operations.
+- `backend/middleware/` – authentication and authorization.
+- `backend/config/` – application configuration.
+- `backend/docs/` – Swagger documentation.
+- `backend/logs/` – application logs.
+- `database/` – SQL database schema.
+- `docs/` – project documentation.
 
 ## Development Guidelines
 
-- Use clear and understandable code.
-- Keep HTML, CSS, and JavaScript in separate files.
-- Use meaningful names for variables and functions.
-- Maintain responsive design.
-- Validate user input when implementing backend features.
-- Never commit passwords or secret configuration files.
+- Keep the code simple, clear and understandable.
+- Use meaningful variable and function names.
+- Write code comments in Serbian.
+- Keep the user interface and documentation in English.
+- Maintain the existing design and responsive layout.
+- Avoid unnecessary code duplication.
+- Separate database access, business logic and API routes.
 - Test changes before committing them.
+
+## Security Guidelines
+
+- Never commit passwords, JWT secrets or private configuration files.
+- Use prepared SQL statements.
+- Validate user input on the backend.
+- Hash passwords before storing them.
+- Never expose password hashes in API responses.
+- Protect private endpoints using JWT authentication.
+- Check user roles and resource ownership.
+- Do not expose internal server errors.
+- Keep Swagger documentation consistent with the API.
 
 ## AI Assistance Guidelines
 
-AI tools may be used to explain concepts, suggest code, and help identify errors.
+AI tools may be used to explain concepts, suggest code, identify errors and improve code organization.
 
-All generated or suggested code should be reviewed, understood, and tested before being added to the project.
+All generated code must be reviewed, understood and tested before submission.
 
-Significant AI assistance and actual errors encountered during development should be documented in `docs/AI_LOG.md`.
+Significant AI assistance and errors encountered during development must be documented in `docs/AI_LOG.md`.
 
-## Current Status
+## Git Guidelines
 
-Milestone 1 focuses on the static SPA frontend, initial project structure, and database planning.
+- Use a separate branch for each milestone.
+- Write clear and descriptive commit messages.
+- Review changes before committing.
+- Create a pull request for milestone review.
+- Do not merge pull requests before approval.
 
-## Milestone 2 – Development Notes
+## Development Status
 
-The project was extended with a MySQL database
-containing five related entities.
+### Milestone 1
 
-A reusable BaseDao class was implemented for
-common database operations.
+Static SPA frontend, responsive design and initial project structure.
 
-Five DAO classes were created:
-UserDAO, CategoryDAO, TourDAO, BookingDAO
-and ReviewDAO.
+### Milestone 2
 
-PHP routes were added for database access
-and CRUD operations.
+MySQL database, entity relationships and DAO layer.
 
-Database credentials were moved to a local
-configuration file excluded from Git.
+### Milestone 3
 
-AI assistance was used for explaining PHP,
-DAO architecture, prepared statements,
-database integration and code organization.
+Service layer, REST API, Swagger documentation and external weather API integration.
 
-All generated code should be reviewed and
-tested before submission.
+### Milestone 4
+
+User registration, JWT authentication, role-based authorization, protected API endpoints and frontend integration.
+
+Final testing and milestone requirement verification are in progress.
